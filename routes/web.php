@@ -4,6 +4,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ChecklistController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\LoginController;
+use App\Http\Controllers\WeddingController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -28,6 +29,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/kategori/{category}/ubah', [CategoryController::class, 'edit'])->name('categories.edit');
     Route::put('/kategori/{category}', [CategoryController::class, 'update'])->name('categories.update');
     Route::delete('/kategori/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
+
+    Route::get('/pasangan/ubah', [WeddingController::class, 'edit'])->name('wedding.edit');
+    Route::put('/pasangan', [WeddingController::class, 'update'])->name('wedding.update');
 
     // Last on purpose: {section} only matches the Section enum values and 404s on anything else.
     Route::get('/{section}', [ChecklistController::class, 'show'])->name('checklist');

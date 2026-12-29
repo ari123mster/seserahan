@@ -22,10 +22,12 @@ return [
     'attributes' => [
         'actual' => 'harga asli',
         'brand' => 'brand',
+        'bride' => 'nama mempelai wanita',
         'budget' => 'budget',
         'buy_time' => 'waktu beli',
         'category_id' => 'kategori',
         'email' => 'email',
+        'groom' => 'nama mempelai pria',
         'is_checked' => 'ceklis',
         'name' => 'nama',
         'note' => 'keterangan',
