@@ -9,6 +9,9 @@ use Illuminate\Validation\Rule;
 
 class ItemRequest extends FormRequest
 {
+    /** Whole rupiah, after Rupiah::parse() has stripped "Rp" and the thousands dots. */
+    public const AMOUNT = ['nullable', 'integer', 'min:0', 'max:999999999999'];
+
     public function authorize(): bool
     {
         return true;
@@ -24,8 +27,7 @@ class ItemRequest extends FormRequest
 
     public function rules(): array
     {
-        $amount = ['nullable', 'integer', 'min:0', 'max:999999999999'];
-        // http/https only: these values are rendered as href, so javascript: must never get in.
+        // http/https only: these values are rendered as href or src, so javascript: must never get in.
         $link = ['nullable', 'url:http,https', 'max:2048'];
 
         return [
@@ -34,8 +36,11 @@ class ItemRequest extends FormRequest
             'brand' => ['nullable', 'string', 'max:120'],
             'shopee_url' => $link,
             'tiktok_url' => $link,
-            'budget' => $amount,
-            'actual' => $amount,
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'photo_url' => $link,
+            'remove_photo' => ['boolean'],
+            'budget' => self::AMOUNT,
+            'actual' => self::AMOUNT,
             'buy_time' => ['nullable', Rule::enum(BuyTime::class)],
             'note' => ['nullable', 'string', 'max:255'],
         ];

@@ -49,4 +49,7 @@
 
         {{ $slot }}
     </main>
+
+    {{-- Outside #konten on purpose: the list is swapped in place after every save, and the message must outlive the swap. --}}
+    <p class="toast" role="status" hidden></p>
 </x-layouts.base>

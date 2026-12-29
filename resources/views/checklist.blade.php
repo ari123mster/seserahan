@@ -1,5 +1,6 @@
 @php
     use App\Enums\Section;
+    use Illuminate\Support\Str;
 
     $isSeserahan = $section === Section::Seserahan;
     $left = $summary['budget'] - $summary['actual'];
@@ -27,6 +28,11 @@
             @endif
         </div>
     </header>
+
+    {{-- A budget or price typed into the list that the server refused; the script scrolls this into view. --}}
+    @if ($errors->any())
+        <p class="stamp stamp-error" role="alert">{{ $errors->first() }}</p>
+    @endif
 
     <div class="board">
         <aside class="rail">
@@ -70,12 +76,35 @@
         </aside>
 
         <div class="lists">
+            {{-- Filtering happens in the browser, so the bar stays hidden until the script that runs it has loaded. --}}
+            @if ($summary['total'] > 8)
+                <form class="filter" role="search" data-filter hidden>
+                    <fieldset class="segments">
+                        <legend class="sr">Tampilkan</legend>
+                        <label><input type="radio" name="tampil" value="semua" checked><span>Semua</span></label>
+                        <label><input type="radio" name="tampil" value="belum"><span>Belum dibeli</span></label>
+                        <label><input type="radio" name="tampil" value="dekat"><span>Waktu dekat</span></label>
+                    </fieldset>
+                    <div class="search">
+                        <label class="sr" for="cari">Cari barang</label>
+                        <input type="search" id="cari" name="cari" placeholder="Cari barang atau brand" autocomplete="off">
+                    </div>
+                </form>
+
+                <div class="card filter-empty" hidden>
+                    <p class="empty">Tidak ada barang yang cocok dengan saringan ini.</p>
+                    <button type="button" class="btn" data-filter-reset>Tampilkan semua barang</button>
+                </div>
+            @endif
+
             @forelse ($categories as $category)
                 @php
                     $count = $category->items->count();
+                    $complete = $count > 0 && $category->checkedCount() === $count;
                 @endphp
 
-                <section class="card" id="kategori-{{ $category->id }}" aria-labelledby="kategori-{{ $category->id }}-judul">
+                <section class="card" id="kategori-{{ $category->id }}" aria-labelledby="kategori-{{ $category->id }}-judul"
+                    data-category data-complete="{{ $complete ? 1 : 0 }}">
                     <header class="card-head">
                         <x-kotak :done="$category->checkedCount()" :total="$count" />
                         <h2 id="kategori-{{ $category->id }}-judul">{{ $isSeserahan ? $category->name : 'Daftar mahar' }}</h2>
@@ -87,83 +116,111 @@
                                 <a class="action" href="{{ route('categories.edit', $category) }}">Ubah kategori<span class="sr"> {{ $category->name }}</span></a>
                             @endif
                         </div>
+
+                        {{-- Folding is a script feature too: without it every list simply stays open. --}}
+                        @if ($isSeserahan)
+                            <button type="button" class="fold" aria-expanded="true" aria-controls="isi-{{ $category->id }}" hidden>
+                                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+                                    <path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                                <span class="sr">Isi {{ $category->name }}</span>
+                            </button>
+                        @endif
                     </header>
 
-                    @if ($count === 0)
-                        <p class="empty">Belum ada barang di {{ $category->name }}. Pakai "Tambah barang" di atas untuk mengisi yang pertama.</p>
-                    @else
-                        <table class="items">
-                            <thead>
-                                <tr>
-                                    <th scope="col" class="c-check"><span class="sr">Sudah dibeli</span></th>
-                                    <th scope="col" class="c-name">Barang</th>
-                                    <th scope="col" class="c-shop">Toko</th>
-                                    <th scope="col" class="c-time">Waktu beli</th>
-                                    <th scope="col" class="c-budget num">Budget</th>
-                                    <th scope="col" class="c-actual num">Harga asli</th>
-                                    <th scope="col" class="c-edit"><span class="sr">Ubah</span></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($category->items as $item)
-                                    <tr id="barang-{{ $item->id }}" @class(['is-done' => $item->is_checked])>
-                                        <td class="c-check">
-                                            <form method="POST" action="{{ route('items.toggle', $item) }}" data-async>
-                                                @csrf
-                                                @method('PATCH')
-                                                <input type="hidden" name="is_checked" value="{{ $item->is_checked ? 0 : 1 }}">
-                                                <button type="submit" class="check" id="ceklis-{{ $item->id }}" role="checkbox"
-                                                    aria-checked="{{ $item->is_checked ? 'true' : 'false' }}"
-                                                    aria-label="{{ $item->name }} sudah dibeli">
-                                                    <span class="check-box"><x-check /></span>
-                                                </button>
-                                            </form>
-                                        </td>
-                                        <td class="c-name">
-                                            <span class="name">{{ $item->name }}</span>
-                                            @if ($item->brand || $item->note)
-                                                <span class="sub">{{ implode(' · ', array_filter([$item->brand, $item->note])) }}</span>
-                                            @endif
-                                        </td>
-                                        <td class="c-shop">
-                                            @if ($item->shopee_url)
-                                                <a class="pill pill-shop" href="{{ $item->shopee_url }}" target="_blank" rel="noopener noreferrer">Shopee<span class="sr"> untuk {{ $item->name }}, buka di tab baru</span></a>
-                                            @endif
-                                            @if ($item->tiktok_url)
-                                                <a class="pill pill-shop" href="{{ $item->tiktok_url }}" target="_blank" rel="noopener noreferrer">TikTok<span class="sr"> untuk {{ $item->name }}, buka di tab baru</span></a>
-                                            @endif
-                                            @if (! $item->shopee_url && ! $item->tiktok_url)
-                                                <span class="dash"><span aria-hidden="true">–</span><span class="sr">Belum ada link toko</span></span>
-                                            @endif
-                                        </td>
-                                        <td class="c-time">
-                                            @if ($item->buy_time)
-                                                <span class="pill pill-{{ $item->buy_time->value }}" title="{{ $item->buy_time->label() }}">{{ $item->buy_time->short() }}</span>
-                                            @else
-                                                <span class="dash"><span aria-hidden="true">–</span><span class="sr">Belum ditentukan</span></span>
-                                            @endif
-                                        </td>
-                                        <td class="c-budget num"><x-rp :value="$item->budget" /></td>
-                                        <td class="c-actual num"><x-rp :value="$item->actual" /></td>
-                                        <td class="c-edit">
-                                            <a class="action" href="{{ route('items.edit', $item) }}">Ubah<span class="sr"> {{ $item->name }}</span></a>
-                                        </td>
+                    <div class="card-body" id="isi-{{ $category->id }}">
+                        @if ($count === 0)
+                            <p class="empty">Belum ada barang di {{ $category->name }}. Pakai "Tambah barang" di atas untuk mengisi yang pertama.</p>
+                        @else
+                            <table class="items">
+                                <thead>
+                                    <tr>
+                                        <th scope="col" class="c-check"><span class="sr">Sudah dibeli</span></th>
+                                        <th scope="col" class="c-name">Barang</th>
+                                        <th scope="col" class="c-shop">Toko</th>
+                                        <th scope="col" class="c-time">Waktu beli</th>
+                                        <th scope="col" class="c-budget num">Budget</th>
+                                        <th scope="col" class="c-actual num">Harga asli</th>
+                                        <th scope="col" class="c-edit"><span class="sr">Ubah</span></th>
                                     </tr>
-                                @endforeach
-                            </tbody>
-                            <tfoot>
-                                <tr>
-                                    <td class="c-check"></td>
-                                    <th scope="row" class="c-name">Jumlah</th>
-                                    <td class="c-shop"></td>
-                                    <td class="c-time"></td>
-                                    <td class="c-budget num"><x-rp :value="$category->budgetTotal()" /></td>
-                                    <td class="c-actual num"><x-rp :value="$category->actualTotal()" /></td>
-                                    <td class="c-edit"></td>
-                                </tr>
-                            </tfoot>
-                        </table>
-                    @endif
+                                </thead>
+                                <tbody>
+                                    @foreach ($category->items as $item)
+                                        @php
+                                            $initial = Str::upper(Str::substr($item->name, 0, 1));
+                                        @endphp
+
+                                        <tr id="barang-{{ $item->id }}" @class(['is-done' => $item->is_checked])
+                                            data-search="{{ Str::lower(implode(' ', array_filter([$item->name, $item->brand, $item->note]))) }}"
+                                            data-checked="{{ $item->is_checked ? 1 : 0 }}" data-time="{{ $item->buy_time?->value }}">
+                                            <td class="c-check">
+                                                <form method="POST" action="{{ route('items.toggle', $item) }}" data-async>
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <input type="hidden" name="is_checked" value="{{ $item->is_checked ? 0 : 1 }}">
+                                                    <button type="submit" class="check" id="ceklis-{{ $item->id }}" role="checkbox"
+                                                        aria-checked="{{ $item->is_checked ? 'true' : 'false' }}"
+                                                        aria-label="{{ $item->name }} sudah dibeli">
+                                                        <span class="check-box"><x-check /></span>
+                                                    </button>
+                                                </form>
+                                            </td>
+                                            <td class="c-name">
+                                                <div class="item">
+                                                    @if ($photo = $item->photoSrc())
+                                                        <img class="thumb" src="{{ $photo }}" alt="" width="44" height="44" loading="lazy" decoding="async"
+                                                            referrerpolicy="no-referrer" data-initial="{{ $initial }}">
+                                                    @else
+                                                        <span class="thumb thumb-empty" aria-hidden="true">{{ $initial }}</span>
+                                                    @endif
+                                                    <div class="item-text">
+                                                        <span class="name">{{ $item->name }}</span>
+                                                        @if ($item->brand || $item->note)
+                                                            <span class="sub">{{ implode(' · ', array_filter([$item->brand, $item->note])) }}</span>
+                                                        @endif
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="c-shop">
+                                                @if ($item->shopee_url)
+                                                    <a class="pill pill-shop" href="{{ $item->shopee_url }}" target="_blank" rel="noopener noreferrer">Shopee<span class="sr"> untuk {{ $item->name }}, buka di tab baru</span></a>
+                                                @endif
+                                                @if ($item->tiktok_url)
+                                                    <a class="pill pill-shop" href="{{ $item->tiktok_url }}" target="_blank" rel="noopener noreferrer">TikTok<span class="sr"> untuk {{ $item->name }}, buka di tab baru</span></a>
+                                                @endif
+                                                @if (! $item->shopee_url && ! $item->tiktok_url)
+                                                    <span class="dash"><span aria-hidden="true">–</span><span class="sr">Belum ada link toko</span></span>
+                                                @endif
+                                            </td>
+                                            <td class="c-time">
+                                                @if ($item->buy_time)
+                                                    <span class="pill pill-{{ $item->buy_time->value }}" title="{{ $item->buy_time->label() }}">{{ $item->buy_time->short() }}</span>
+                                                @else
+                                                    <span class="dash"><span aria-hidden="true">–</span><span class="sr">Belum ditentukan</span></span>
+                                                @endif
+                                            </td>
+                                            <td class="c-budget num"><x-amount :item="$item" field="budget" label="Budget" /></td>
+                                            <td class="c-actual num"><x-amount :item="$item" field="actual" label="Harga asli" /></td>
+                                            <td class="c-edit">
+                                                <a class="action" href="{{ route('items.edit', $item) }}">Ubah<span class="sr"> {{ $item->name }}</span></a>
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td class="c-check"></td>
+                                        <th scope="row" class="c-name">Jumlah</th>
+                                        <td class="c-shop"></td>
+                                        <td class="c-time"></td>
+                                        <td class="c-budget num"><x-rp :value="$category->budgetTotal()" /></td>
+                                        <td class="c-actual num"><x-rp :value="$category->actualTotal()" /></td>
+                                        <td class="c-edit"></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        @endif
+                    </div>
                 </section>
             @empty
                 <section class="card" aria-labelledby="kosong-judul">

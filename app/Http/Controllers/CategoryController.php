@@ -41,6 +41,8 @@ class CategoryController extends Controller
     public function destroy(Category $category): RedirectResponse
     {
         $this->ensureEditable($category);
+        // One by one instead of the database cascade, so each item's uploaded photo is removed from disk too.
+        $category->items->each->delete();
         $category->delete();
 
         return redirect()->route('checklist', Section::Seserahan)->with('status', "Kategori {$category->name} dihapus.");

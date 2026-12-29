@@ -23,6 +23,11 @@ class Install extends Command
         $this->call('migrate', ['--force' => true]);
         $this->call('db:seed', ['--force' => true]);
 
+        // Uploaded item photos live in storage/app/public and are served through this link.
+        if (! file_exists(public_path('storage'))) {
+            $this->call('storage:link');
+        }
+
         $emailError = $this->check('email', 'required|email|max:255');
         $passwordError = $this->check('password', 'required|string|min:8');
 

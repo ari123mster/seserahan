@@ -22,6 +22,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/barang/{item}/ubah', [ItemController::class, 'edit'])->name('items.edit');
     Route::put('/barang/{item}', [ItemController::class, 'update'])->name('items.update');
     Route::patch('/barang/{item}/ceklis', [ItemController::class, 'toggle'])->name('items.toggle');
+    Route::patch('/barang/{item}/harga', [ItemController::class, 'amounts'])->name('items.amounts');
     Route::delete('/barang/{item}', [ItemController::class, 'destroy'])->name('items.destroy');
 
     Route::get('/kategori/buat', [CategoryController::class, 'create'])->name('categories.create');

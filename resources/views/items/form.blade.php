@@ -16,7 +16,8 @@
         </div>
     </header>
 
-    <form class="card form" method="POST" action="{{ $editing ? route('items.update', $item) : route('items.store') }}">
+    <form class="card form" method="POST" enctype="multipart/form-data"
+        action="{{ $editing ? route('items.update', $item) : route('items.store') }}">
         @csrf
         @if ($editing)
             @method('PUT')
@@ -47,6 +48,34 @@
             <x-field name="tiktok_url" label="Link TikTok" type="url" inputmode="url" :value="$item->tiktok_url"
                 maxlength="2048" autocomplete="off" placeholder="https://www.tiktok.com/..." />
         </div>
+
+        <fieldset class="field photo">
+            <legend>Foto <span class="optional">opsional</span></legend>
+
+            @if ($photo = $item->photoSrc())
+                <img class="photo-now" src="{{ $photo }}" alt="Foto {{ $item->name }} saat ini" width="96" height="96" referrerpolicy="no-referrer">
+            @endif
+
+            <div class="field">
+                <label for="photo">Unggah dari perangkat</label>
+                <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp" aria-describedby="photo-hint @error('photo') photo-error @enderror"
+                    @error('photo') aria-invalid="true" @enderror>
+                <p class="hint" id="photo-hint">JPG, PNG, atau WebP, paling besar 5 MB. Foto yang diunggah dipakai lebih dulu daripada link gambar.</p>
+                @error('photo')
+                    <p class="error" id="photo-error">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <x-field name="photo_url" label="Atau link gambar" type="url" inputmode="url" :value="$item->photo_url"
+                maxlength="2048" autocomplete="off" placeholder="https://..." />
+
+            @if ($item->photo_path)
+                <label class="choice">
+                    <input type="checkbox" name="remove_photo" value="1" @checked(old('remove_photo'))>
+                    Hapus foto yang diunggah
+                </label>
+            @endif
+        </fieldset>
 
         <div class="field-pair">
             <x-field name="budget" label="Budget" prefix="Rp" inputmode="numeric" autocomplete="off"

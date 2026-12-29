@@ -6,17 +6,21 @@ return [
     'email' => ':Attribute harus berupa alamat email, misalnya nama@email.com.',
     'enum' => 'Pilihan :attribute tidak tersedia.',
     'exists' => ':Attribute yang dipilih sudah tidak ada.',
+    'image' => ':Attribute harus berupa gambar.',
     'integer' => ':Attribute harus berupa angka rupiah tanpa huruf, misalnya 150000 atau 150.000.',
     'max' => [
+        'file' => ':Attribute paling besar 5 MB.',
         'numeric' => ':Attribute paling besar :max.',
         'string' => ':Attribute paling panjang :max karakter.',
     ],
+    'mimes' => ':Attribute harus berformat JPG, PNG, atau WebP.',
     'min' => [
         'numeric' => ':Attribute paling kecil :min.',
         'string' => ':Attribute paling pendek :min karakter.',
     ],
     'required' => ':Attribute wajib diisi.',
     'string' => ':Attribute harus berupa teks.',
+    'uploaded' => ':Attribute gagal diunggah. Coba lagi dengan file yang lebih kecil.',
     'url' => ':Attribute harus berupa tautan lengkap yang diawali https://.',
 
     'attributes' => [
@@ -32,6 +36,8 @@ return [
         'name' => 'nama',
         'note' => 'keterangan',
         'password' => 'kata sandi',
+        'photo' => 'foto',
+        'photo_url' => 'link gambar',
         'shopee_url' => 'link Shopee',
         'tiktok_url' => 'link TikTok',
     ],
