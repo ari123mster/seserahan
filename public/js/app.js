@@ -198,6 +198,34 @@ document.addEventListener('click', (event) => {
         return;
     }
 
+    const isi = event.target.closest('.isi-harga');
+    if (isi) {
+        openAmounts(isi.closest('tr'));
+        return;
+    }
+
+    // "Mulai isi budget": the first item's budget box, its list opened and the filter cleared if either hid it.
+    const start = event.target.closest('[data-mulai-budget]');
+    if (start) {
+        const row = document.querySelector(start.getAttribute('href'));
+        if (row) {
+            event.preventDefault();
+            if (row.hidden) {
+                setView({ show: 'semua', query: '' });
+            }
+            reveal(start.getAttribute('href'));
+            row.scrollIntoView({ block: 'center' });
+            openAmounts(row);
+        }
+        return;
+    }
+
+    if (event.target.closest('.boxes-more')) {
+        boxesOpen = !boxesOpen;
+        applyBoxes();
+        return;
+    }
+
     // A "Kotak hantaran" link to a folded list opens it; the hash may not change, so hashchange alone would miss it.
     const jump = event.target.closest('a[href^="#kategori-"]');
     if (jump) {
@@ -282,6 +310,10 @@ document.addEventListener('input', (event) => {
 });
 
 document.addEventListener('change', (event) => {
+    if (event.target.matches('[data-upload] input[type="file"]')) {
+        showChosenPhoto(event.target);
+    }
+
     if (event.target.name === 'tampil') {
         setView({ show: event.target.value });
     }
@@ -316,6 +348,89 @@ function restoreView() {
     applyFolds();
     applyFilter();
     applyLayout();
+    applyAmountButtons();
+    applyBoxes();
+}
+
+/* Amounts on a phone
+ * An item with neither amount shows one "+ Budget" button beside its name in place of two empty boxes; a tap opens them.
+ * Rows opened by hand stay open across the swap after a save, so a box being typed in does not vanish under the cursor. */
+
+const openRows = new Set();
+
+function applyAmountButtons() {
+    for (const button of document.querySelectorAll('.isi-harga')) {
+        button.hidden = false;
+    }
+    for (const id of openRows) {
+        document.getElementById(id)?.classList.add('is-open');
+    }
+}
+
+function openAmounts(row) {
+    openRows.add(row.id);
+    row.classList.add('is-open');
+    row.querySelector('.c-budget .amount-input').focus({ preventScroll: true });
+}
+
+/* "Kotak hantaran" on a phone: the first four boxes and a button for the rest. The choice outlives the swap after a save. */
+
+let boxesOpen = false;
+
+function applyBoxes() {
+    const more = document.querySelector('.boxes-more');
+    if (!more) {
+        return;
+    }
+    more.hidden = false;
+    more.setAttribute('aria-expanded', String(boxesOpen));
+    more.textContent = boxesOpen ? more.dataset.less : more.dataset.more;
+    document.getElementById(more.getAttribute('aria-controls')).classList.toggle('is-short', !boxesOpen);
+}
+
+/* Choosing a photo on the item form: "Pilih foto" names the file and the picture shows before anything is saved.
+ * Clearing the choice puts back the saved photo, or nothing. */
+
+let preview = document.querySelector('[data-photo-preview]');
+const saved = { src: preview?.getAttribute('src'), alt: preview?.alt };
+let previewUrl = null;
+
+for (const upload of document.querySelectorAll('[data-upload]')) {
+    upload.classList.add('is-ready');
+    for (const part of upload.querySelectorAll('[hidden]')) {
+        part.hidden = false;
+    }
+}
+
+function showChosenPhoto(input) {
+    const upload = input.closest('[data-upload]');
+    const name = upload.querySelector('.upload-name');
+    const file = input.files[0];
+
+    name.textContent = file ? file.name : name.dataset.empty;
+    upload.classList.toggle('is-chosen', Boolean(file));
+
+    if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+    }
+    previewUrl = file ? URL.createObjectURL(file) : null;
+
+    // An item without a photo yet gets its preview box on the first choice, in the spot the saved photo would take.
+    if (!preview) {
+        preview = Object.assign(document.createElement('img'), { className: 'photo-now', width: 96, height: 96 });
+        input.closest('fieldset').querySelector('legend').after(preview);
+    }
+
+    if (previewUrl) {
+        preview.src = previewUrl;
+        preview.alt = 'Pratinjau foto yang dipilih';
+    } else if (saved.src) {
+        preview.src = saved.src;
+        preview.alt = saved.alt;
+    } else {
+        preview.removeAttribute('src');
+    }
+    preview.hidden = !preview.hasAttribute('src');
 }
 
 /* A category that just became complete */

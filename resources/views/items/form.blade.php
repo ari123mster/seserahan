@@ -52,14 +52,20 @@
         <fieldset class="field photo">
             <legend>Foto <span class="optional">opsional</span></legend>
 
+            {{-- The script shows the chosen file here before anything is saved, and puts this picture back if the choice is cleared. --}}
             @if ($photo = $item->photoSrc())
-                <img class="photo-now" src="{{ $photo }}" alt="Foto {{ $item->name }} saat ini" width="96" height="96" referrerpolicy="no-referrer">
+                <img class="photo-now" src="{{ $photo }}" alt="Foto {{ $item->name }} saat ini" width="96" height="96" referrerpolicy="no-referrer" data-photo-preview>
             @endif
 
             <div class="field">
                 <label for="photo">Unggah dari perangkat</label>
-                <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp" aria-describedby="photo-hint @error('photo') photo-error @enderror"
-                    @error('photo') aria-invalid="true" @enderror>
+                {{-- With the script the browser's own English button gives way to "Pilih foto": the real input stays on top, transparent, so a tap, the keyboard and a dropped file all still reach it. --}}
+                <div class="upload" data-upload>
+                    <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp" aria-describedby="photo-hint @error('photo') photo-error @enderror"
+                        @error('photo') aria-invalid="true" @enderror>
+                    <span class="btn upload-pick" aria-hidden="true" hidden>Pilih foto</span>
+                    <span class="upload-name" aria-hidden="true" data-empty="Belum ada foto dipilih" hidden>Belum ada foto dipilih</span>
+                </div>
                 <p class="hint" id="photo-hint">JPG, PNG, atau WebP, paling besar 5 MB. Foto yang diunggah dipakai lebih dulu daripada link gambar.</p>
                 @error('photo')
                     <p class="error" id="photo-error">{{ $message }}</p>

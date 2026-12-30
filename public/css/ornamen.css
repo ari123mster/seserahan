@@ -1,0 +1,154 @@
+/*
+ * Melati line drawings (components/ornamen.blade.php): the one motif of the wedding, kept to hairlines so the lists
+ * stay the thing to read. None of it sits under text, and none of it moves.
+ */
+
+.ornamen {
+    display: block;
+    flex: none;
+    pointer-events: none;
+}
+
+/* One stroke width at every drawing size. */
+.ornamen * {
+    vector-effect: non-scaling-stroke;
+}
+
+/* Login: the hantaran fills the empty middle of the coloured panel, between the name and the line under it. */
+.guest-art {
+    width: min(100%, 340px);
+    max-height: 46vh;
+    margin-inline: auto;
+    color: var(--on-primary);
+    opacity: 0.6;
+}
+
+.guest-rule {
+    display: none;
+}
+
+/* Sidebar: the invitation flourish closes the couple's names. */
+.couple-rule {
+    width: 132px;
+    height: auto;
+    margin: 14px auto 0;
+    color: var(--control-soft);
+}
+
+/* Summary card: a spray in the top corner beside "Pengeluaran", clear of the tinted money box below. */
+.summary {
+    position: relative;
+}
+
+.summary-art {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    width: 84px;
+    height: 56px;
+    color: var(--control-soft);
+}
+
+/* Phone: the title is short and its line has open ground to the right; the buttons there move below it. */
+.title-art {
+    display: none;
+}
+
+/*
+ * Behind the page, fixed to the viewport and only where the ground is open: a spray in the sidebar's empty middle,
+ * and one rising from the bottom-right corner where nothing else stands there (beside the login form, and right of
+ * the lists once the screen is wider than the page). Where cards would cover most of it, it is left out rather than
+ * shown as broken pieces in the gaps.
+ */
+.latar {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    color: var(--control-soft);
+    opacity: 0.7;
+    pointer-events: none;
+}
+
+.latar .ornamen {
+    position: absolute;
+    height: auto;
+}
+
+.latar-kiri {
+    left: -28px;
+    top: 38%;
+    width: 210px;
+}
+
+.latar-kanan {
+    display: none;
+    right: -36px;
+    bottom: -40px;
+    width: 300px;
+    transform: scaleX(-1);
+}
+
+.guest .latar-kanan {
+    display: block;
+}
+
+/* The page stops at 240 + 1320px; past that the right side is open ground. */
+@media (min-width: 1640px) {
+    .latar-kanan {
+        display: block;
+        width: 340px;
+    }
+}
+
+/* The sidebar folds into a bar here, and the lists take the full width. */
+@media (max-width: 1100px) {
+    .couple-rule,
+    .latar-kiri {
+        display: none;
+    }
+}
+
+@media (max-width: 860px) {
+    .guest-art {
+        display: none;
+    }
+
+    .guest-rule {
+        display: block;
+        width: 120px;
+        height: auto;
+        color: var(--on-primary);
+        opacity: 0.6;
+    }
+
+    .guest .latar-kanan {
+        display: none;
+    }
+
+    /* The title's spray stands right above the summary card; one spray per screen is enough. */
+    .summary-art {
+        display: none;
+    }
+
+    .title-row {
+        position: relative;
+    }
+
+    .title-art {
+        display: block;
+        position: absolute;
+        top: 0;
+        right: -4px;
+        width: 108px;
+        height: 40px;
+        color: var(--control-soft);
+    }
+}
+
+@media print {
+    .latar,
+    .summary-art {
+        display: none;
+    }
+}

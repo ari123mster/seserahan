@@ -6,7 +6,7 @@
     @method('PATCH')
     <input class="amount-input" id="{{ $field }}-{{ $item->id }}" name="{{ $field }}"
         value="{{ $item->$field === null ? '' : \App\Support\Rupiah::format($item->$field) }}"
-        inputmode="numeric" autocomplete="off" placeholder="–"
+        inputmode="numeric" autocomplete="off" placeholder="Isi"
         pattern="(?:[Rr][Pp]\.?)?\s*\d[\d.,\s]*" title="Angka rupiah, misalnya 150000 atau 150.000"
         aria-label="{{ $label }} {{ $item->name }}">
 </form>

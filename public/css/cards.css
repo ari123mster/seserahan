@@ -158,9 +158,28 @@ html[data-tampilan="kartu"] .items .thumb {
     border-radius: calc(var(--radius-card) - 1px) calc(var(--radius-card) - 1px) 0 0;
 }
 
+/* No photo: the category's own icon on a tile half as tall, instead of a square filled by one initial letter. */
 html[data-tampilan="kartu"] .items .thumb-empty {
+    display: none;
+}
+
+html[data-tampilan="kartu"] .items .thumb-empty + .thumb-mark {
     display: flex;
-    font-size: 56px;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 2 / 1;
+    border-radius: calc(var(--radius-card) - 1px) calc(var(--radius-card) - 1px) 0 0;
+    background: var(--tint);
+    color: var(--heading);
+}
+
+html[data-tampilan="kartu"] .items .thumb-mark svg {
+    width: 28px;
+    height: 28px;
+}
+
+html[data-tampilan="kartu"] .is-done .thumb-mark {
+    opacity: 0.55;
 }
 
 html[data-tampilan="kartu"] .items .item-text {
@@ -407,10 +426,6 @@ html[data-tampilan="kartu"] .is-filtered tfoot {
     html[data-tampilan="kartu"] .items tbody tr {
         --kartu-pad: 10px;
         padding-bottom: 0;
-    }
-
-    html[data-tampilan="kartu"] .items .thumb-empty {
-        font-size: 48px;
     }
 
     /* "Jumlah" takes its own line so the two totals stay together on the next one. */

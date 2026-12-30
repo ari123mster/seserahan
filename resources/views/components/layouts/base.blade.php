@@ -36,7 +36,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Infant:ital,wght@0,600;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     {{-- Order matters: tokens first, then the base sheet, then the parts that build on it. --}}
-    @foreach (['tokens', 'app', 'kotak', 'cards', 'share'] as $sheet)
+    @foreach (['tokens', 'app', 'kotak', 'cards', 'share', 'ornamen'] as $sheet)
         <link rel="stylesheet" href="{{ asset("css/{$sheet}.css") }}?v={{ filemtime(public_path("css/{$sheet}.css")) }}">
     @endforeach
     @foreach (['app', 'share', 'theme'] as $script)

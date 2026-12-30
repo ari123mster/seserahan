@@ -8,10 +8,17 @@
     $wedding = Wedding::sole();
     // The phone's "Tambah" button adds to the list being looked at; from a form page that is the Seserahan list.
     $addTo = Category::where('section', $section ?? Section::Seserahan)->orderBy('id')->value('id');
+    // A phone shows the couple as one short line of first names.
+    $firstName = fn (string $name) => strtok(trim($name), ' ');
 @endphp
 
 <x-layouts.base :title="$title" class="shell">
     <a class="skip" href="#konten">Langsung ke isi</a>
+
+    <div class="latar" aria-hidden="true">
+        <x-ornamen jenis="ranting" class="latar-kiri" />
+        <x-ornamen jenis="ranting" class="latar-kanan" />
+    </div>
 
     <header class="side">
         <p class="wordmark">{{ config('app.name') }}</p>
@@ -19,15 +26,23 @@
         <div class="couple">
             <span class="couple-word">Pernikahan</span>
             <p class="couple-names">
-                <span class="couple-name">{{ $wedding->groom }}<a class="couple-edit" href="{{ route('wedding.edit') }}#groom" aria-label="Ubah nama mempelai pria"><x-pencil /></a></span>
+                <span class="couple-name">{{ $wedding->groom }}<a class="pencil-link couple-edit" href="{{ route('wedding.edit') }}#groom" aria-label="Ubah nama mempelai pria"><x-pencil /></a></span>
                 <span class="couple-heart">
                     <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
                         <path d="M8 14s-5.5-3.6-5.5-7.5A3 3 0 0 1 8 4.9a3 3 0 0 1 5.5 1.6C13.5 10.4 8 14 8 14z" fill="currentColor"/>
                     </svg>
                     <span class="sr">dengan</span>
                 </span>
-                <span class="couple-name">{{ $wedding->bride }}<a class="couple-edit" href="{{ route('wedding.edit') }}#bride" aria-label="Ubah nama mempelai wanita"><x-pencil /></a></span>
+                <span class="couple-name">{{ $wedding->bride }}<a class="pencil-link couple-edit" href="{{ route('wedding.edit') }}#bride" aria-label="Ubah nama mempelai wanita"><x-pencil /></a></span>
             </p>
+            <p class="couple-short">
+                <span>{{ $firstName($wedding->groom) }} &amp; {{ $firstName($wedding->bride) }}</span>
+                <svg class="couple-short-heart" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+                    <path d="M8 14s-5.5-3.6-5.5-7.5A3 3 0 0 1 8 4.9a3 3 0 0 1 5.5 1.6C13.5 10.4 8 14 8 14z" fill="currentColor"/>
+                </svg>
+                <a class="pencil-link" href="{{ route('wedding.edit') }}" aria-label="Ubah nama pasangan"><x-pencil /></a>
+            </p>
+            <x-ornamen jenis="pemisah" class="couple-rule" />
         </div>
 
         <nav aria-label="Daftar">

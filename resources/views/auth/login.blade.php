@@ -1,6 +1,11 @@
 <x-layouts.base title="Masuk" class="guest">
+    <div class="latar" aria-hidden="true">
+        <x-ornamen jenis="ranting" class="latar-kanan" />
+    </div>
     <header class="guest-brand">
         <p class="wordmark">{{ config('app.name') }}</p>
+        <x-ornamen jenis="hantaran" class="guest-art" />
+        <x-ornamen jenis="pemisah" class="guest-rule" />
         <p class="guest-say">Seserahan dan mahar: barang, link toko, budget, dan harga aslinya.</p>
     </header>
 
