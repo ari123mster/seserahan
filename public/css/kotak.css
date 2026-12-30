@@ -1,0 +1,165 @@
+/* Category tile: the mark of one list. Its icon sits on a pale tile, and a strip along the bottom grows as items are ticked. */
+
+.kotak {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 36px;
+    aspect-ratio: 1;
+    border-radius: 9px;
+    background: var(--tint);
+    color: var(--heading);
+}
+
+.kotak svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* The strip is clipped here and not on .kotak, so the ring drawn outside the tile while it celebrates stays visible. */
+.kotak-isi {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+}
+
+.kotak-isi::after {
+    content: "";
+    position: absolute;
+    inset: auto auto 0 0;
+    width: var(--isi);
+    height: 4px;
+    background: var(--bought);
+}
+
+.kotak[data-full] {
+    background: var(--bought);
+    color: var(--on-primary);
+}
+
+.kotak[data-full] .kotak-isi {
+    display: none;
+}
+
+@media (max-width: 860px) {
+    .breakdown .kotak {
+        width: 28px;
+        border-radius: 7px;
+    }
+
+    .breakdown .kotak svg {
+        width: 16px;
+        height: 16px;
+    }
+}
+
+/* Icon picker on the category form */
+
+.icon-picker legend {
+    margin-bottom: 8px;
+}
+
+.icon-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.icon-grid label {
+    position: relative;
+    font-weight: 400;
+}
+
+.icon-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 68px;
+    padding: 9px 2px;
+    border: 1px solid var(--control-soft);
+    border-radius: var(--radius-control);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.2;
+}
+
+.icon-tile svg {
+    color: var(--heading);
+}
+
+.icon-mark {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    display: none;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: var(--on-primary);
+}
+
+.icon-mark svg {
+    width: 10px;
+    height: 10px;
+    color: inherit;
+}
+
+.icon-grid label:hover .icon-tile {
+    border-color: var(--primary);
+}
+
+.icon-grid label:active .icon-tile {
+    background: var(--tint);
+}
+
+/* Chosen: thicker border and a check mark, so it reads without the colour. The label keeps its weight because "Gantungan" fills the tile already. Padding gives back the extra border pixel. */
+.icon-grid input:checked + .icon-tile {
+    padding: 8px 1px;
+    border: 2px solid var(--primary);
+    background: var(--tint);
+    color: var(--heading);
+}
+
+.icon-grid input:checked + .icon-tile .icon-mark {
+    display: grid;
+}
+
+.icon-grid input:focus-visible + .icon-tile {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.icon-grid input:disabled + .icon-tile {
+    border-color: var(--border);
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.icon-picker[aria-invalid="true"] .icon-tile {
+    border-color: var(--negative);
+}
+
+.icon-picker .error {
+    margin-top: 8px;
+}
+
+@media (min-width: 641px) {
+    .icon-grid {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        gap: 6px;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .icon-tile {
+        transition: border-color 120ms cubic-bezier(0.16, 1, 0.3, 1), background-color 120ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+}

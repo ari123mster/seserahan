@@ -1,50 +1,29 @@
 /*
  * Daftar Seserahan
  *
- * Palette: "Wedding/Event Planning" from the ui-ux-pro-max colour data (romantic pink + elegant gold on a blush
- * ground), with the pink deepened one step so white labels and small text reach 4.5:1.
- * Composition: "Pastel consumer" app sheet (taste-skill seed 1647368924): white cards, one 20px radius,
- * pale tiles with ink of the same hue, no shadows, no gradients.
- * Type: Cormorant Infant for titles and the wordmark only; Manrope for everything that is read or compared.
+ * Colours: every colour is a token from tokens.css, which holds four themes (rose, sage, navy, terakota), each in
+ * light and dark. Nothing below names a colour directly.
+ * Composition: "Pastel consumer" app sheet (taste-skill seed 1647368924): cards one tone step off the ground,
+ * one 20px radius, pale tiles with ink of the same hue, no shadows, no gradients.
+ * Type: Plus Jakarta Sans for everything, heavy and tight in titles; Cormorant Infant only for the couple's names,
+ * the one place that keeps the voice of a wedding invitation.
  *
  * Every hue has one meaning:
- *   pink  = bought (hantaran box fill, ticked circle) and the one primary action
- *   gold  = money (budget track, the ribbon on a hantaran box)
+ *   theme hue = bought (progress fills, ticked circle) and the one primary action
+ *   gold  = money (budget track)
  *   red   = needs attention: "dalam waktu dekat" and over budget   (the spreadsheet's red rows)
  *   green = "dalam waktu lama"                                     (the spreadsheet's green rows)
  *
  * Desktop grid at 1440: 240 sidebar + 24 + 808 lists + 24 + 320 rail + 24 = 1440.
- * Item table inside a list card: 44 + name + 152 + 80 + 108 + 108 + 52 = 758, which leaves the name 214px
- * (44 photo + 12 gap + 158 for the words).
+ * Item table inside a list card: 44 + name + 152 + 92 + 108 + 108 + 52 = 758, which leaves the name 202px
+ * (44 photo + 12 gap + 146 for the words).
  */
 
 :root {
-    --ground: #fdf2f8;
-    --surface: #ffffff;
-    --tint: #fce7f3;
-    --border: #f9d8e9;
-    --rule: #fbeaf3;
-    --control: #96707f;
-    --control-soft: #dba9c2;
-    --text: #2a1320;
-    --heading: #831843;
-    --muted: #6f4f5d;
-    --primary: #be185d;
-    --primary-hover: #9d174d;
-    --bought: #db2777;
-    --gold: #a16207;
-    --ribbon: #e3b341;
-    --negative: #b91c1c;
-    --dekat-bg: #fee2e2;
-    --dekat-ink: #7f1d1d;
-    --lama-bg: #dcfce7;
-    --lama-ink: #14532d;
-    --shop-bg: #f6e6ee;
-    --shop-ink: #4a2338;
-
     --radius-card: 20px;
     --radius-control: 12px;
     --gap: 24px;
+    --display: "Plus Jakarta Sans", system-ui, sans-serif;
     --serif: "Cormorant Infant", "Cormorant Garamond", Georgia, serif;
 }
 
@@ -69,13 +48,13 @@ body {
     margin: 0;
     background: var(--ground);
     color: var(--text);
-    font: 400 16px/1.5 "Manrope", system-ui, sans-serif;
+    font: 400 16px/1.5 var(--display);
     accent-color: var(--primary);
     caret-color: var(--primary);
 }
 
 ::selection {
-    background: #fbcfe8;
+    background: var(--selection);
     color: var(--text);
 }
 
@@ -136,7 +115,7 @@ button, input, select {
     padding: 10px 16px;
     border-radius: var(--radius-control);
     background: var(--heading);
-    color: #fff;
+    color: var(--on-primary);
 }
 
 .skip:focus {
@@ -150,18 +129,18 @@ button, input, select {
 
 h1, h2, .wordmark {
     color: var(--heading);
-    font-family: var(--serif);
-    line-height: 1.1;
+    font-weight: 800;
+    line-height: 1.15;
 }
 
 h1 {
     font-size: 32px;
-    font-weight: 700;
+    letter-spacing: -0.03em;
 }
 
 h2 {
-    font-size: 24px;
-    font-weight: 600;
+    font-size: 20px;
+    letter-spacing: -0.02em;
 }
 
 h3 {
@@ -189,64 +168,74 @@ h3 {
 
 .wordmark {
     padding: 0 12px;
-    font-size: 26px;
-    font-style: italic;
-    font-weight: 600;
+    font-size: 20px;
+    letter-spacing: -0.02em;
 }
 
 /*
- * Whose list this is: the two names with the heart centred between them, and the link that edits them.
- * Stacked in the sidebar, side by side once it folds. Row 1 is "Pernikahan" + the link, row 2 the names.
+ * Whose list this is: the two names with the heart centred between them, each with a pencil that opens the name form.
+ * Stacked in the sidebar and on a phone, side by side on the folded bar of a tablet.
  */
+/* No side padding: the sidebar is 216px inside, and a name of about 150px needs the rest for the pencil reserve on both sides. */
 .couple {
-    display: grid;
-    grid-template-columns: auto auto;
-    align-items: center;
-    justify-content: center;
-    gap: 4px 10px;
-    width: fit-content;
-    max-width: 100%;
     margin-top: -16px;
-    padding: 0 12px;
     text-align: center;
 }
 
-/* The two cells of row 1 hug the centre line, so the label and the link read as one centred pair above the names. */
 .couple-word {
-    grid-area: 1 / 1;
-    justify-self: end;
-}
-
-.couple-edit {
-    grid-area: 1 / 2;
-    justify-self: start;
+    display: block;
+    color: var(--muted);
     font-size: 13px;
 }
 
-.couple-edit[aria-current] {
-    color: var(--primary);
-    text-decoration-color: currentColor;
-}
-
-.couple-names {
-    grid-area: 2 / 1 / 3 / 3;
-    min-width: 0;
-}
-
+/* The pencil hangs off the right end of the name instead of sitting in the line, so the name itself stays on the
+ * centre line with the heart. The max-width keeps room for it (24 + 4 on each side) when a long name wraps. */
 .couple-name {
+    position: relative;
     display: block;
+    width: fit-content;
+    max-width: calc(100% - 56px);
+    margin-inline: auto;
     overflow-wrap: anywhere;
 }
 
-.couple-word {
+.couple-edit {
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    margin-left: 4px;
+    border-radius: 6px;
     color: var(--muted);
-    font-size: 13px;
+    transform: translateY(-50%);
+    transition: background-color 120ms ease-out, color 120ms ease-out;
+}
+
+/* The pencil is small on purpose; its tap area reaches 44px around it. */
+.couple-edit::after {
+    content: "";
+    position: absolute;
+    inset: -10px;
+}
+
+.couple-edit:hover {
+    background: var(--tint);
+    color: var(--primary);
+}
+
+.couple-edit:active {
+    background: var(--selection);
+    color: var(--heading);
 }
 
 .couple-name {
     color: var(--heading);
     font-family: var(--serif);
-    font-size: 20px;
+    font-size: 19px;
     font-weight: 600;
     line-height: 1.2;
 }
@@ -309,6 +298,36 @@ h3 {
     white-space: nowrap;
 }
 
+.account-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-icon {
+    width: 44px;
+    padding: 0;
+}
+
+.btn-icon svg {
+    flex: none;
+}
+
+/* The mode button shows where it leads: a moon while the page is light, a sun while it is dark. */
+.icon-sun,
+:root[data-mode="dark"] .icon-moon {
+    display: none;
+}
+
+:root[data-mode="dark"] .icon-sun {
+    display: block;
+}
+
+/* The bottom bar exists on phones only; see the 640px block. */
+.tabbar {
+    display: none;
+}
+
 main {
     max-width: 1320px;
     padding: 32px var(--gap) 64px;
@@ -360,7 +379,7 @@ main.narrow {
 }
 
 .stamp-error {
-    border-color: #fecaca;
+    border-color: var(--negative);
     background: var(--dekat-bg);
     color: var(--dekat-ink);
 }
@@ -375,7 +394,7 @@ main.narrow {
     padding: 12px 20px;
     border-radius: 999px;
     background: var(--heading);
-    color: #fff;
+    color: var(--on-primary);
     font-size: 15px;
     font-weight: 600;
     text-align: center;
@@ -407,13 +426,13 @@ main.narrow {
 }
 
 .btn:active {
-    background: #fbcfe8;
+    background: var(--selection);
 }
 
 .btn-primary {
     border-color: var(--primary);
     background: var(--primary);
-    color: #fff;
+    color: var(--on-primary);
 }
 
 .btn-primary:hover {
@@ -484,59 +503,6 @@ main.narrow {
     top: var(--gap);
     grid-column: 2;
     grid-row: 1;
-}
-
-/* Hantaran box: the mark of one list. Pale when nothing is bought, filled from the bottom as items are ticked. */
-
-.kotak {
-    position: relative;
-    display: block;
-    flex: none;
-    width: 36px;
-    aspect-ratio: 1;
-    overflow: hidden;
-    border-radius: 9px;
-    background: var(--tint);
-}
-
-.kotak-isi {
-    position: absolute;
-    inset: auto 0 0;
-    height: var(--isi);
-    background: var(--bought);
-}
-
-.kotak::before,
-.kotak::after {
-    content: "";
-    position: absolute;
-    z-index: 1;
-    background: var(--ribbon);
-}
-
-.kotak::before {
-    inset: 0 auto 0 50%;
-    width: 4px;
-    margin-left: -2px;
-}
-
-.kotak::after {
-    inset: 32% 0 auto;
-    height: 4px;
-}
-
-/* The knot where the ribbons cross: only a box with every item bought is tied. */
-.kotak[data-full] .kotak-isi::after {
-    content: "";
-    position: absolute;
-    z-index: 2;
-    left: 50%;
-    top: calc(32% + 2px);
-    width: 30%;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: var(--gold);
-    transform: translate(-50%, -50%);
 }
 
 /* Summary */
@@ -695,7 +661,7 @@ main.narrow {
 }
 
 .fold:active {
-    background: #fbcfe8;
+    background: var(--selection);
 }
 
 .fold svg {
@@ -856,8 +822,13 @@ main.narrow {
     white-space: nowrap;
 }
 
+/* 92px holds "Waktu beli" on one line in the heading. The table sum at 1440 stays 758: the name column gives up the 12px. */
 .items .c-time {
-    width: 80px;
+    width: 92px;
+}
+
+.items thead th {
+    white-space: nowrap;
 }
 
 .items .c-budget,
@@ -898,9 +869,8 @@ main.narrow {
     align-items: center;
     justify-content: center;
     color: var(--heading);
-    font-family: var(--serif);
-    font-size: 22px;
-    font-weight: 600;
+    font-size: 18px;
+    font-weight: 800;
     line-height: 1;
 }
 
@@ -1001,7 +971,7 @@ main.narrow {
 .check[aria-checked="true"] .check-box {
     border-color: var(--bought);
     background: var(--bought);
-    color: #fff;
+    color: var(--on-primary);
 }
 
 .check[aria-checked="true"]:hover .check-box {
@@ -1013,7 +983,7 @@ main.narrow {
     border-color: var(--primary-hover);
 }
 
-.check[aria-busy="true"] {
+form[aria-busy="true"] .check {
     opacity: 0.5;
     cursor: progress;
 }
@@ -1064,12 +1034,12 @@ a.pill::after {
 
 a.pill:hover {
     background: var(--primary);
-    color: #fff;
+    color: var(--on-primary);
 }
 
 a.pill:active {
     background: var(--heading);
-    color: #fff;
+    color: var(--on-primary);
 }
 
 /* Forms */
@@ -1220,7 +1190,78 @@ a.pill:active {
     gap: 12px;
 }
 
-/* Login: a field of the heading colour carries the name, the form sits on the blush ground beside it. */
+/* Theme picker: each option is a strip of that theme's own colours, so the choice is made by eye. */
+
+.themes {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.theme-option {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px 8px;
+    padding: 12px;
+    border: 1px solid var(--control-soft);
+    border-radius: var(--radius-control);
+    background: var(--surface);
+    transition: border-color 120ms ease-out, background-color 120ms ease-out;
+}
+
+/* The radio covers the whole tile and stays focusable, so arrow keys move between themes as in any radio group. */
+.theme-option input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+}
+
+.theme-option:hover {
+    border-color: var(--primary);
+}
+
+/* Chosen: a heavier edge plus the tick, so the state does not rest on colour alone. Padding gives back the extra pixel. */
+.theme-option:has(input:checked) {
+    padding: 11px;
+    border-width: 2px;
+    border-color: var(--primary);
+    background: var(--tint);
+}
+
+.theme-option:has(input:focus-visible) {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.theme-swatch {
+    grid-column: 1 / -1;
+    display: flex;
+    height: 40px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.theme-swatch span {
+    flex: 1;
+}
+
+.theme-tick {
+    display: none;
+    color: var(--primary);
+}
+
+.theme-option:has(input:checked) .theme-tick {
+    display: inline-flex;
+}
+
+/* Login: a field of the heading colour carries the name, the form sits on the ground colour beside it. */
 
 .guest {
     display: grid;
@@ -1239,16 +1280,16 @@ a.pill:active {
 
 .guest-brand .wordmark {
     padding: 0;
-    color: #fff;
+    color: var(--on-primary);
     font-size: 32px;
 }
 
 .guest-say {
-    color: #fbcfe8;
-    font-family: var(--serif);
-    font-size: 28px;
-    font-weight: 600;
-    line-height: 1.2;
+    color: var(--on-primary);
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
 }
 
 .login {
@@ -1323,15 +1364,8 @@ a.pill:active {
         order: 1;
         width: auto;
         flex-basis: 100%;
-        gap: 0 10px;
         margin: 0;
-        padding: 0;
-    }
-
-    .couple-edit {
-        display: inline-flex;
-        align-items: center;
-        min-height: 44px;
+        padding: 0 0 8px;
     }
 
     .couple-names {
@@ -1340,11 +1374,19 @@ a.pill:active {
         align-items: center;
         justify-content: center;
         gap: 0 10px;
-        padding-bottom: 4px;
     }
 
+    /* In a row the pencil sits inside the name's own right padding, so the next thing in the row cannot cover it. */
     .couple-name {
-        font-size: 19px;
+        max-width: none;
+        margin: 0;
+        padding-right: 28px;
+    }
+
+    .couple-edit {
+        left: auto;
+        right: 0;
+        margin-left: 0;
     }
 
     .couple-heart {
@@ -1432,11 +1474,6 @@ a.pill:active {
         white-space: nowrap;
     }
 
-    .breakdown .kotak {
-        width: 28px;
-        border-radius: 7px;
-    }
-
     .bd-name {
         overflow: visible;
     }
@@ -1445,6 +1482,11 @@ a.pill:active {
     .items tbody,
     .items tfoot {
         display: block;
+    }
+
+    /* Repeated from above because the rule just before this one would otherwise bring the row back: "Jumlah" sums every item, so a filtered list must not show it. */
+    .is-filtered tfoot {
+        display: none;
     }
 
     .items thead {
@@ -1541,29 +1583,41 @@ a.pill:active {
         grid-row: 3;
     }
 
-    /* Label, then the box to type in: "Budget [120.000]" on the left, "Harga asli [95.000]" on the right. */
+    /* Label above the box to type in, budget on the left half and harga asli on the right half:
+     * side by side with their labels, a six-digit amount no longer fits a 390px screen. */
     .items tbody .c-budget,
     .items tbody .c-actual {
         display: flex;
-        align-items: center;
-        gap: 6px;
+        flex-direction: column;
+        padding-top: 6px;
     }
 
     .items tbody .c-actual {
-        justify-content: flex-end;
+        align-items: flex-end;
+    }
+
+    .items tbody .c-budget::before,
+    .items tbody .c-actual::before {
+        font-size: 12px;
     }
 
     .amount {
-        flex: 1;
-        max-width: 124px;
+        width: 100%;
+        max-width: 160px;
     }
 
     .amount-input {
         height: 44px;
     }
 
+    /* Pulled out by the box's own inset (1px border + 7px padding) so the digits line up with the label above. */
     .items tbody .c-budget .amount-input {
+        margin-left: -8px;
         text-align: left;
+    }
+
+    .items tbody .c-actual .amount-input {
+        margin-right: -8px;
     }
 
     .items .c-budget::before {
@@ -1584,8 +1638,124 @@ a.pill:active {
         --gap: 16px;
     }
 
-    .side .wordmark {
+    /* The two lists and "add" sit in a bar at the bottom edge, in reach of a thumb; the top bar keeps the name, the mode button and "Keluar". */
+    .side nav {
         display: none;
+    }
+
+    .tabbar {
+        position: fixed;
+        inset: auto 0 0;
+        z-index: 2;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        height: calc(64px + env(safe-area-inset-bottom));
+        padding: 0 8px env(safe-area-inset-bottom);
+        border-top: 1px solid var(--border);
+        background: var(--surface);
+    }
+
+    .tabbar a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        height: 56px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .tab-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 56px;
+        height: 28px;
+        border-radius: 999px;
+        transition: background-color 120ms ease-out;
+    }
+
+    .tab-icon svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    /* Where you are: the icon gets a filled capsule and the label gets heavier, so it reads without relying on the colour. */
+    .tabbar a[aria-current] {
+        color: var(--heading);
+        font-weight: 800;
+    }
+
+    .tabbar a[aria-current] .tab-icon {
+        background: var(--tint);
+    }
+
+    .tabbar a:active .tab-icon {
+        background: var(--selection);
+    }
+
+    /* The add button rises out of the bar; the ring in the bar's own colour keeps its edge clean against the list scrolling behind. */
+    .tabbar .tab-add {
+        width: 64px;
+        height: 64px;
+        margin: 0 8px;
+        border: 4px solid var(--surface);
+        border-radius: 50%;
+        background: var(--primary);
+        color: var(--on-primary);
+        transform: translateY(-14px);
+        transition: background-color 120ms ease-out;
+    }
+
+    .tabbar .tab-add:active {
+        background: var(--primary-hover);
+    }
+
+    .shell {
+        padding-bottom: calc(64px + env(safe-area-inset-bottom));
+    }
+
+    /* Without this the browser counts a control hidden behind the bar as visible and does not scroll it into view on Tab. */
+    html {
+        scroll-padding-bottom: calc(88px + env(safe-area-inset-bottom));
+    }
+
+    .toast {
+        bottom: calc(92px + env(safe-area-inset-bottom));
+    }
+
+    /* "Tambah barang" lives in the bottom bar here; repeating it under the title would spend a full row on a duplicate. */
+    .title-actions .btn-primary {
+        display: none;
+    }
+
+    .themes {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Too narrow for both names and their pencils on one line: stack them again, heart in the middle. */
+    .couple-names {
+        display: block;
+    }
+
+    .couple-name {
+        max-width: calc(100% - 56px);
+        margin-inline: auto;
+        padding-right: 0;
+    }
+
+    .couple-edit {
+        left: 100%;
+        right: auto;
+        margin-left: 4px;
+    }
+
+    .couple-heart {
+        margin: 4px 0 2px;
     }
 
     h1 {
@@ -1651,7 +1821,7 @@ a.pill:active {
 
 @media (prefers-reduced-motion: no-preference) {
     .check.is-fresh[aria-checked="true"] .check-box {
-        animation: tick 260ms cubic-bezier(0.2, 0.9, 0.3, 1.4);
+        animation: tick 260ms cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     @keyframes tick {
@@ -1662,7 +1832,7 @@ a.pill:active {
 
     /* A hantaran box that has just been completed: it swells, wobbles and sends out one ring. */
     .kotak.is-celebrating {
-        animation: lengkap 900ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+        animation: lengkap 900ms cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     @keyframes lengkap {
@@ -1686,7 +1856,7 @@ a.pill:active {
     }
 
     .toast:not([hidden]) {
-        animation: toast-in 240ms cubic-bezier(0.2, 0.9, 0.3, 1.1);
+        animation: toast-in 240ms cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     @keyframes toast-in {

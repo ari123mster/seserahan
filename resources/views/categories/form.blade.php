@@ -1,7 +1,9 @@
 @php
     use App\Enums\Section;
+    use App\Enums\CategoryIcon;
 
     $editing = $category->exists;
+    $currentIcon = old('icon', ($category->icon ?? CategoryIcon::Kotak)->value);
 @endphp
 
 <x-layouts.app :title="$editing ? 'Ubah kategori '.$category->name : 'Tambah kategori'" :section="Section::Seserahan" narrow>
@@ -19,6 +21,25 @@
         @endif
 
         <x-field name="name" label="Nama kategori" :value="$category->name" maxlength="80" autocomplete="off" required />
+
+        <fieldset class="field icon-picker" @error('icon') aria-invalid="true" aria-describedby="icon-error" @enderror>
+            <legend>Ikon</legend>
+            <div class="icon-grid">
+                @foreach (CategoryIcon::cases() as $icon)
+                    <label>
+                        <input class="sr" type="radio" name="icon" value="{{ $icon->value }}" @checked($currentIcon === $icon->value) required>
+                        <span class="icon-tile">
+                            <x-category-icon :icon="$icon" />
+                            {{ $icon->label() }}
+                            <span class="icon-mark"><x-check /></span>
+                        </span>
+                    </label>
+                @endforeach
+            </div>
+            @error('icon')
+                <p class="error" id="icon-error">{{ $message }}</p>
+            @enderror
+        </fieldset>
 
         <div class="form-actions">
             <button type="submit" class="btn btn-primary">Simpan</button>

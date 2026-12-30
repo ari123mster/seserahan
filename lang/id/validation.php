@@ -3,6 +3,7 @@
 // Only the rules this app uses; any other rule falls back to the English file.
 return [
     'boolean' => ':Attribute harus ya atau tidak.',
+    'dimensions' => ':Attribute terlalu besar. Pakai gambar yang sisi terpanjangnya paling banyak 8000 piksel.',
     'email' => ':Attribute harus berupa alamat email, misalnya nama@email.com.',
     'enum' => 'Pilihan :attribute tidak tersedia.',
     'exists' => ':Attribute yang dipilih sudah tidak ada.',
@@ -32,6 +33,7 @@ return [
         'category_id' => 'kategori',
         'email' => 'email',
         'groom' => 'nama mempelai pria',
+        'icon' => 'ikon',
         'is_checked' => 'ceklis',
         'name' => 'nama',
         'note' => 'keterangan',
@@ -39,6 +41,7 @@ return [
         'photo' => 'foto',
         'photo_url' => 'link gambar',
         'shopee_url' => 'link Shopee',
+        'theme' => 'tema warna',
         'tiktok_url' => 'link TikTok',
     ],
 ];

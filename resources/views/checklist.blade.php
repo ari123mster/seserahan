@@ -20,6 +20,9 @@
         </div>
 
         <div class="title-actions">
+            @if ($isSeserahan && $summary['total'] > 0)
+                <x-share :categories="$categories" :summary="$summary" />
+            @endif
             @if ($isSeserahan)
                 <a class="btn" href="{{ route('categories.create') }}">Tambah kategori</a>
             @endif
@@ -63,7 +66,7 @@
                             @foreach ($categories as $category)
                                 <li>
                                     <a href="#kategori-{{ $category->id }}">
-                                        <x-kotak :done="$category->checkedCount()" :total="$category->items->count()" />
+                                        <x-kotak :done="$category->checkedCount()" :total="$category->items->count()" :icon="$category->icon" />
                                         <span class="bd-name">{{ $category->name }}</span>
                                         <span class="bd-count">{{ $category->checkedCount() }}/{{ $category->items->count() }}<span class="sr"> dibeli</span></span>
                                     </a>
@@ -76,25 +79,57 @@
         </aside>
 
         <div class="lists">
-            {{-- Filtering happens in the browser, so the bar stays hidden until the script that runs it has loaded. --}}
-            @if ($summary['total'] > 8)
-                <form class="filter" role="search" data-filter hidden>
-                    <fieldset class="segments">
-                        <legend class="sr">Tampilkan</legend>
-                        <label><input type="radio" name="tampil" value="semua" checked><span>Semua</span></label>
-                        <label><input type="radio" name="tampil" value="belum"><span>Belum dibeli</span></label>
-                        <label><input type="radio" name="tampil" value="dekat"><span>Waktu dekat</span></label>
-                    </fieldset>
-                    <div class="search">
-                        <label class="sr" for="cari">Cari barang</label>
-                        <input type="search" id="cari" name="cari" placeholder="Cari barang atau brand" autocomplete="off">
-                    </div>
-                </form>
+            {{-- Filtering and the list or card switch both happen in the browser, so the bar stays hidden until the script that runs them has loaded.
+                 A short list has nothing worth filtering: it gets the switch alone, in a plain div, because radios in a form with no submit handler would post on Enter. --}}
+            @if ($summary['total'] > 0)
+                @php
+                    $filterable = $summary['total'] > 8;
+                    $bar = $filterable ? 'form' : 'div';
+                @endphp
 
-                <div class="card filter-empty" hidden>
-                    <p class="empty">Tidak ada barang yang cocok dengan saringan ini.</p>
-                    <button type="button" class="btn" data-filter-reset>Tampilkan semua barang</button>
-                </div>
+                <{{ $bar }} class="filter" @if ($filterable) role="search" data-filter @endif hidden>
+                    @if ($filterable)
+                        <fieldset class="segments">
+                            <legend class="sr">Tampilkan</legend>
+                            <label><input type="radio" name="tampil" value="semua" checked><span>Semua</span></label>
+                            <label><input type="radio" name="tampil" value="belum"><span>Belum dibeli</span></label>
+                            <label><input type="radio" name="tampil" value="dekat"><span>Waktu dekat</span></label>
+                        </fieldset>
+                        <div class="search">
+                            <label class="sr" for="cari">Cari barang</label>
+                            <input type="search" id="cari" name="cari" placeholder="Cari barang atau brand" autocomplete="off">
+                        </div>
+                    @endif
+
+                    <fieldset class="segments tampilan">
+                        <legend class="sr">Tampilan</legend>
+                        <label>
+                            <input type="radio" name="tampilan" value="daftar" checked>
+                            <span>
+                                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+                                    <path d="M3 4h10M3 8h10M3 12h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                </svg>
+                                <span>Daftar</span>
+                            </span>
+                        </label>
+                        <label>
+                            <input type="radio" name="tampilan" value="kartu">
+                            <span>
+                                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+                                    <path d="M3 3h3.5v3.5H3zM9.5 3H13v3.5H9.5zM3 9.5h3.5V13H3zM9.5 9.5H13V13H9.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                                </svg>
+                                <span>Kartu</span>
+                            </span>
+                        </label>
+                    </fieldset>
+                </{{ $bar }}>
+
+                @if ($filterable)
+                    <div class="card filter-empty" hidden>
+                        <p class="empty">Tidak ada barang yang cocok dengan saringan ini.</p>
+                        <button type="button" class="btn" data-filter-reset>Tampilkan semua barang</button>
+                    </div>
+                @endif
             @endif
 
             @forelse ($categories as $category)
@@ -106,7 +141,7 @@
                 <section class="card" id="kategori-{{ $category->id }}" aria-labelledby="kategori-{{ $category->id }}-judul"
                     data-category data-complete="{{ $complete ? 1 : 0 }}">
                     <header class="card-head">
-                        <x-kotak :done="$category->checkedCount()" :total="$count" />
+                        <x-kotak :done="$category->checkedCount()" :total="$count" :icon="$category->icon" />
                         <h2 id="kategori-{{ $category->id }}-judul">{{ $isSeserahan ? $category->name : 'Daftar mahar' }}</h2>
                         <p class="count">{{ $category->checkedCount() }}/{{ $count }} dibeli</p>
 
@@ -183,10 +218,10 @@
                                             </td>
                                             <td class="c-shop">
                                                 @if ($item->shopee_url)
-                                                    <a class="pill pill-shop" href="{{ $item->shopee_url }}" target="_blank" rel="noopener noreferrer">Shopee<span class="sr"> untuk {{ $item->name }}, buka di tab baru</span></a>
+                                                    <a class="pill pill-shop" id="shopee-{{ $item->id }}" href="{{ $item->shopee_url }}" target="_blank" rel="noopener noreferrer">Shopee<span class="sr"> untuk {{ $item->name }}, buka di tab baru</span></a>
                                                 @endif
                                                 @if ($item->tiktok_url)
-                                                    <a class="pill pill-shop" href="{{ $item->tiktok_url }}" target="_blank" rel="noopener noreferrer">TikTok<span class="sr"> untuk {{ $item->name }}, buka di tab baru</span></a>
+                                                    <a class="pill pill-shop" id="tiktok-{{ $item->id }}" href="{{ $item->tiktok_url }}" target="_blank" rel="noopener noreferrer">TikTok<span class="sr"> untuk {{ $item->name }}, buka di tab baru</span></a>
                                                 @endif
                                                 @if (! $item->shopee_url && ! $item->tiktok_url)
                                                     <span class="dash"><span aria-hidden="true">–</span><span class="sr">Belum ada link toko</span></span>
@@ -202,7 +237,7 @@
                                             <td class="c-budget num"><x-amount :item="$item" field="budget" label="Budget" /></td>
                                             <td class="c-actual num"><x-amount :item="$item" field="actual" label="Harga asli" /></td>
                                             <td class="c-edit">
-                                                <a class="action" href="{{ route('items.edit', $item) }}">Ubah<span class="sr"> {{ $item->name }}</span></a>
+                                                <a class="action" id="ubah-{{ $item->id }}" href="{{ route('items.edit', $item) }}">Ubah<span class="sr"> {{ $item->name }}</span></a>
                                             </td>
                                         </tr>
                                     @endforeach

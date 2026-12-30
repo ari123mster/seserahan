@@ -5,6 +5,7 @@ namespace App\Support;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 final class Photo
 {
@@ -17,7 +18,13 @@ final class Photo
      */
     public static function store(UploadedFile $file): string
     {
-        $image = self::upright(imagecreatefromstring($file->getContent()), $file);
+        // The upload rules only look at the file header. An animated WebP or a file with a damaged body gets past them
+        // and fails here with a warning, which belongs on the form as a message, not on an error page.
+        $image = @imagecreatefromstring($file->getContent());
+
+        if ($image === false) {
+            throw ValidationException::withMessages(['photo' => 'Foto tidak bisa dibaca. Coba foto JPG, PNG, atau WebP yang lain.']);
+        }
 
         [$width, $height] = [imagesx($image), imagesy($image)];
         $scale = min(1, self::MAX_EDGE / max($width, $height));
@@ -29,7 +36,7 @@ final class Photo
         imagecopyresampled($canvas, $image, 0, 0, 0, 0, $newWidth, $newHeight, $width, $height);
 
         ob_start();
-        imagejpeg($canvas, null, 82);
+        imagejpeg(self::upright($canvas, $file), null, 82);
         $path = 'items/'.Str::random(40).'.jpg';
         Storage::disk('public')->put($path, ob_get_clean());
 
@@ -43,7 +50,10 @@ final class Photo
         }
     }
 
-    /** Phone cameras store portrait shots sideways plus an EXIF "rotate me" flag, which GD ignores. */
+    /**
+     * Phone cameras store portrait shots sideways plus an EXIF "rotate me" flag, which GD ignores.
+     * Applied to the small copy: turning the full-size photo would hold a second multi-megapixel image in memory.
+     */
     private static function upright(\GdImage $image, UploadedFile $file): \GdImage
     {
         if ($file->getMimeType() !== 'image/jpeg') {

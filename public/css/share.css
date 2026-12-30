@@ -1,0 +1,15 @@
+/*
+ * The "Bagikan" button is re-created on every in-place save, so it cannot be un-hidden one element at a time:
+ * share.js marks <html> once and every copy of the button follows.
+ */
+html:not([data-bagikan]) [data-share] {
+    display: none;
+}
+
+/* Disabled only while the picture is being drawn; it keeps its place and its label so the row does not jump. */
+[data-share]:disabled {
+    border-color: var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    cursor: progress;
+}

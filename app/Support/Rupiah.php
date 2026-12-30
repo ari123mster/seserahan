@@ -11,12 +11,13 @@ final class Rupiah
 
     /**
      * Turns what people type ("1250000", "1.250.000", "Rp 1.250.000,00") into plain digits.
-     * Anything else is returned untouched so the integer rule rejects it with a message.
+     * Anything else, an array sent by a hand-made request included, is returned untouched
+     * so the integer rule rejects it with a message.
      */
-    public static function parse(?string $input): ?string
+    public static function parse(mixed $input): mixed
     {
-        if ($input === null) {
-            return null;
+        if (! is_string($input)) {
+            return $input;
         }
 
         $amount = preg_replace('/^rp\.?|\s+|,\d{1,2}$/i', '', trim($input));

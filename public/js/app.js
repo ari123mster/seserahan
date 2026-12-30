@@ -3,6 +3,16 @@
 const konten = () => document.getElementById('konten');
 const categories = () => document.querySelectorAll('[data-category]');
 
+// Remembering a choice is a convenience. A browser that blocks storage throws on every access, and folding,
+// filtering and switching views must keep working there; the choice then just lasts for this page.
+function remember(save) {
+    try {
+        save();
+    } catch {
+        // Nothing to recover: the choice is already applied to the page.
+    }
+}
+
 /* Saving without leaving the list
  * Ticking an item or typing an amount posts in the background and swaps in the fresh list,
  * so a long list keeps its scroll position and the totals follow at once. */
@@ -26,11 +36,21 @@ document.addEventListener('submit', (event) => {
     }
 });
 
+// What each form posted last, so a value corrected while that post is still out is noticed.
+const sent = new WeakMap();
+// True while the list is being replaced: Chrome fires change and focusout on a focused box as it is removed, which would post half-typed digits.
+let swapping = false;
+
+const amountOf = (form) => form.querySelector('.amount-input')?.value;
+
 async function saveInPlace(form) {
     if (form.getAttribute('aria-busy') === 'true') {
+        // The box was corrected before the first save came back: post once more afterwards instead of dropping the correction.
+        form.toggleAttribute('data-again', amountOf(form) !== sent.get(form));
         return;
     }
     form.setAttribute('aria-busy', 'true');
+    sent.set(form, amountOf(form));
 
     try {
         const response = await fetch(form.action, {
@@ -40,6 +60,13 @@ async function saveInPlace(form) {
         });
         if (!response.ok) {
             throw new Error(`HTTP ${response.status}`);
+        }
+
+        if (form.hasAttribute('data-again')) {
+            form.removeAttribute('data-again');
+            form.removeAttribute('aria-busy');
+            saveInPlace(form);
+            return;
         }
 
         const fresh = new DOMParser().parseFromString(await response.text(), 'text/html');
@@ -54,18 +81,25 @@ function swap(fresh, form) {
     const completeBefore = completeIds();
     const active = document.activeElement;
     const ticked = form.querySelector('.check')?.id;
-    // Someone who saved one amount by tabbing on is already typing in the next box; the swap must not eat those keystrokes.
-    const typing = active?.matches?.('.amount-input') && !form.contains(active)
+    // Someone who saved one amount by tabbing on is already typing in the next box, or kept typing in the same one
+    // after Enter; the swap must not eat those keystrokes.
+    const typing = active?.matches?.('.amount-input') && (!form.contains(active) || active.value !== sent.get(form))
         ? { value: active.value, start: active.selectionStart, end: active.selectionEnd }
         : null;
 
+    swapping = true;
     konten().replaceChildren(...fresh.childNodes);
+    swapping = false;
     restoreView();
 
-    const focused = active?.id ? document.getElementById(active.id) : null;
+    let focused = active?.id ? document.getElementById(active.id) : null;
     if (focused && typing) {
         focused.value = typing.value;
         focused.setSelectionRange(typing.start, typing.end);
+    }
+    if (focused?.closest('[hidden]')) {
+        // The ticked row left the filtered view: carry on from the nearest row still showing instead of dropping focus.
+        focused = nearestVisibleCheck(focused);
     }
     focused?.focus({ preventScroll: true });
 
@@ -78,11 +112,22 @@ function swap(fresh, form) {
     celebrate(completeBefore);
 }
 
-/* Amounts typed into the list: leaving the box saves, Escape puts the old value back. */
+function nearestVisibleCheck(from) {
+    const boxes = [...document.querySelectorAll('.check')];
+    const showing = (box) => !box.closest('[hidden]');
+    const index = boxes.indexOf(from);
 
-document.addEventListener('change', (event) => {
-    if (event.target.matches('.amount-input')) {
-        event.target.form.requestSubmit();
+    return boxes.slice(index + 1).find(showing) ?? boxes.slice(0, index).reverse().find(showing) ?? null;
+}
+
+/* Amounts typed into the list: leaving the box saves, Escape puts the old value back.
+ * Compared against the saved value on focusout rather than listening for change: a value the swap put back
+ * into the box by script never fires change. */
+
+document.addEventListener('focusout', (event) => {
+    const input = event.target;
+    if (!swapping && input.matches?.('.amount-input') && input.value !== input.defaultValue) {
+        input.form.requestSubmit();
     }
 });
 
@@ -149,7 +194,7 @@ document.addEventListener('click', (event) => {
 
         folds.set(section.id, open);
         setFold(section, open);
-        localStorage.setItem(FOLD_CHOICES, JSON.stringify({ ...foldChoices(), [section.id]: open }));
+        remember(() => localStorage.setItem(FOLD_CHOICES, JSON.stringify({ ...foldChoices(), [section.id]: open })));
         return;
     }
 
@@ -180,7 +225,7 @@ try {
 
 function setView(next) {
     view = { ...view, ...next };
-    sessionStorage.setItem(VIEW, JSON.stringify(view));
+    remember(() => sessionStorage.setItem(VIEW, JSON.stringify(view)));
     applyFilter();
 }
 
@@ -217,9 +262,12 @@ function applyFilter() {
         total += visible;
 
         // A filtered list shows its matches whatever its fold state, and drops its "Jumlah" row, which sums every item.
+        // The fold button goes with it: folding could not stick while matches are forced open.
         section.hidden = filtering && visible === 0;
         section.classList.toggle('is-filtered', filtering);
-        if (section.querySelector('.fold')) {
+        const fold = section.querySelector('.fold');
+        if (fold) {
+            fold.hidden = filtering;
             setFold(section, filtering || folds.get(section.id));
         }
     }
@@ -237,11 +285,37 @@ document.addEventListener('change', (event) => {
     if (event.target.name === 'tampil') {
         setView({ show: event.target.value });
     }
+
+    if (event.target.name === 'tampilan') {
+        document.documentElement.dataset.tampilan = event.target.value;
+        remember(() => localStorage.setItem(LAYOUT, event.target.value));
+    }
 });
+
+/* List or cards
+ * The same rows drawn two ways by CSS, switched on <html data-tampilan>. The layout applies the saved choice
+ * before first paint; the server always sends the switch on "Daftar", so after every save it is set from there again. */
+
+const LAYOUT = 'seserahan:tampilan';
+
+function applyLayout() {
+    const radios = document.querySelectorAll('input[name="tampilan"]');
+    if (radios.length === 0) {
+        return;
+    }
+    radios[0].closest('.filter').hidden = false;
+
+    // Anything but "kartu" draws as the list, so an unknown saved value must tick "Daftar" too.
+    const layout = document.documentElement.dataset.tampilan === 'kartu' ? 'kartu' : 'daftar';
+    for (const radio of radios) {
+        radio.checked = radio.value === layout;
+    }
+}
 
 function restoreView() {
     applyFolds();
     applyFilter();
+    applyLayout();
 }
 
 /* A category that just became complete */
@@ -259,7 +333,9 @@ function celebrate(before) {
         const section = document.getElementById(id);
         const boxes = [section.querySelector('.kotak'), document.querySelector(`.breakdown a[href="#${id}"] .kotak`)];
         boxes.forEach((box) => box?.classList.add('is-celebrating'));
-        toast(`Kotak hantaran ${section.querySelector('h2').textContent.trim()} lengkap`);
+        // Only the seserahan lists are hantaran boxes (they are the ones that fold); the mahar list is just a list.
+        const name = section.querySelector('h2').textContent.trim();
+        toast(section.querySelector('.fold') ? `Kotak hantaran ${name} lengkap` : `${name} lengkap`);
     }
 }
 
@@ -275,18 +351,26 @@ function toast(message) {
 
 /* A pasted image link that no longer loads falls back to the same initial tile as an item without a photo. */
 
-document.addEventListener('error', (event) => {
-    const image = event.target;
-    if (!(image instanceof HTMLImageElement) || !image.classList.contains('thumb')) {
-        return;
-    }
-
+function initialTile(image) {
     const tile = document.createElement('span');
     tile.className = 'thumb thumb-empty';
     tile.setAttribute('aria-hidden', 'true');
     tile.textContent = image.dataset.initial;
     image.replaceWith(tile);
+}
+
+document.addEventListener('error', (event) => {
+    if (event.target instanceof HTMLImageElement && event.target.classList.contains('thumb')) {
+        initialTile(event.target);
+    }
 }, true);
 
 restoreView();
 reveal(location.hash);
+
+// A dead link can fail before this deferred script is listening; those images are already complete with no pixels.
+for (const image of document.querySelectorAll('img.thumb')) {
+    if (image.complete && image.naturalWidth === 0) {
+        initialTile(image);
+    }
+}

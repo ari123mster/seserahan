@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CategoryIcon;
 use App\Enums\Section;
 use App\Models\Category;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /** Categories exist on the Seserahan sheet only; Mahar keeps its single built-in list. */
@@ -50,7 +52,10 @@ class CategoryController extends Controller
 
     private function validated(Request $request): array
     {
-        return $request->validate(['name' => ['required', 'string', 'max:80']]);
+        return $request->validate([
+            'name' => ['required', 'string', 'max:80'],
+            'icon' => ['required', Rule::enum(CategoryIcon::class)],
+        ]);
     }
 
     private function ensureEditable(Category $category): void

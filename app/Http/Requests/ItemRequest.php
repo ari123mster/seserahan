@@ -36,7 +36,8 @@ class ItemRequest extends FormRequest
             'brand' => ['nullable', 'string', 'max:120'],
             'shopee_url' => $link,
             'tiktok_url' => $link,
-            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            // The pixel cap matters apart from the file size: a 100 KB PNG can claim 30000x30000 and exhaust memory when decoded.
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120', 'dimensions:max_width=8000,max_height=8000'],
             'photo_url' => $link,
             'remove_photo' => ['boolean'],
             'budget' => self::AMOUNT,

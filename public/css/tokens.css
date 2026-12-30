@@ -1,0 +1,198 @@
+/*
+ * Colour tokens: four themes, each in light and dark.
+ *
+ * <html data-theme="rose|sage|navy|terakota" data-mode="light|dark">. The theme is the couple's choice, saved with the
+ * wedding; the mode is kept per device. Rose light is the default and lives on :root, so a page with neither
+ * attribute still has every token.
+ *
+ * Roles:
+ *   ground / surface / tint   page, cards, pale tile of the theme hue
+ *   border / rule             card edges, row dividers (decorative, no contrast duty)
+ *   control / control-soft    edges of things you can type in or press (3:1), and their quiet version
+ *   text / heading / muted    body, titles, secondary text (all 4.5:1 on ground, surface and tint)
+ *   primary / primary-hover   the one main action; on-primary is what sits on it, and on a bought fill
+ *   bought                    ticked items and progress fills (3:1 against surface and tint)
+ *   selection                 text selection and the pressed state of quiet buttons
+ *   gold / ribbon             money (budget track) and its lighter decorative partner
+ *   negative, dekat-*, lama-* needs attention, "waktu dekat" and "waktu lama" pills
+ *   shop-*                    shop link pills
+ *
+ * Each pairing was computed with the WCAG formula for all eight palettes; change a value, check its pairs again.
+ * The dark grounds are a deep shade of the theme hue rather than neutral black, so dark mode still looks like this wedding.
+ */
+
+:root {
+    color-scheme: light;
+    --ground: #fdf2f8;
+    --surface: #ffffff;
+    --tint: #fce7f3;
+    --border: #f9d8e9;
+    --rule: #fbeaf3;
+    --control: #96707f;
+    --control-soft: #dba9c2;
+    --text: #2a1320;
+    --heading: #831843;
+    --muted: #6f4f5d;
+    --primary: #be185d;
+    --primary-hover: #9d174d;
+    --bought: #db2777;
+    --shop-bg: #f6e6ee;
+    --shop-ink: #4a2338;
+    --selection: #fbcfe8;
+    --negative: #b91c1c;
+    --dekat-bg: #fee2e2;
+    --dekat-ink: #7f1d1d;
+    --lama-bg: #dcfce7;
+    --lama-ink: #14532d;
+    --gold: #a16207;
+    --ribbon: #e3b341;
+    --on-primary: #ffffff;
+}
+
+:root[data-theme="sage"] {
+    --ground: #f3f7f2;
+    --surface: #ffffff;
+    --tint: #e1ede3;
+    --border: #d3e3d6;
+    --rule: #e6efe7;
+    --control: #6b8273;
+    --control-soft: #a9c4b0;
+    --text: #14211a;
+    --heading: #1f4d3a;
+    --muted: #4c6156;
+    --primary: #2f6b4f;
+    --primary-hover: #245640;
+    --bought: #3d8a63;
+    --shop-bg: #e3ece5;
+    --shop-ink: #23392d;
+    --selection: #cfe6d5;
+}
+
+:root[data-theme="navy"] {
+    --ground: #f3f5fa;
+    --surface: #ffffff;
+    --tint: #e3e8f5;
+    --border: #d5dcee;
+    --rule: #e8ecf6;
+    --control: #6b7693;
+    --control-soft: #aab4d0;
+    --text: #131a2e;
+    --heading: #1e2f5c;
+    --muted: #4d5875;
+    --primary: #24407f;
+    --primary-hover: #1b3166;
+    --bought: #3b5bb0;
+    --shop-bg: #e6eaf5;
+    --shop-ink: #25304f;
+    --selection: #cdd8f3;
+}
+
+:root[data-theme="terakota"] {
+    --ground: #faf1ee;
+    --surface: #ffffff;
+    --tint: #f5ddd5;
+    --border: #efd2c8;
+    --rule: #f6e6e0;
+    --control: #8f6f64;
+    --control-soft: #d6ada0;
+    --text: #26150f;
+    --heading: #7c2d12;
+    --muted: #6b5048;
+    --primary: #b0451f;
+    --primary-hover: #8f3718;
+    --bought: #c2572b;
+    --shop-bg: #f3e4de;
+    --shop-ink: #472a20;
+    --selection: #f3cfc2;
+}
+
+:root[data-mode="dark"] {
+    color-scheme: dark;
+    --negative: #fca5a5;
+    --dekat-bg: #4a1d1f;
+    --dekat-ink: #fecaca;
+    --lama-bg: #173524;
+    --lama-ink: #bbf7d0;
+    --gold: #e3b341;
+    --ribbon: #e3b341;
+}
+
+:root[data-mode="dark"] {
+    --ground: #1f1118;
+    --surface: #2a1822;
+    --tint: #3d2130;
+    --border: #4a2a3b;
+    --rule: #37202c;
+    --control: #a8899a;
+    --control-soft: #6e4a5c;
+    --text: #f8eaf1;
+    --heading: #f9a8d0;
+    --muted: #c9a9b9;
+    --primary: #f472b6;
+    --primary-hover: #f9a8d4;
+    --bought: #ec4899;
+    --on-primary: #2a0f1c;
+    --shop-bg: #3a2330;
+    --shop-ink: #f3d9e6;
+    --selection: #6b2a4a;
+}
+
+:root[data-theme="sage"][data-mode="dark"] {
+    --ground: #121a15;
+    --surface: #1a251e;
+    --tint: #24352b;
+    --border: #2f4437;
+    --rule: #213026;
+    --control: #8aa595;
+    --control-soft: #4c6657;
+    --text: #e9f3ec;
+    --heading: #a7d7b9;
+    --muted: #a9c0b1;
+    --primary: #6fcf9a;
+    --primary-hover: #94dfb4;
+    --bought: #4fb783;
+    --on-primary: #0f2418;
+    --shop-bg: #26362c;
+    --shop-ink: #d6e8dc;
+    --selection: #2f5a43;
+}
+
+:root[data-theme="navy"][data-mode="dark"] {
+    --ground: #0f1524;
+    --surface: #171f33;
+    --tint: #212c49;
+    --border: #2c3a5e;
+    --rule: #1d2740;
+    --control: #8f9cc0;
+    --control-soft: #4a5a85;
+    --text: #e9edf8;
+    --heading: #b3c5f5;
+    --muted: #a9b4d1;
+    --primary: #8fb0ff;
+    --primary-hover: #b0c7ff;
+    --bought: #6f93ee;
+    --on-primary: #0d1836;
+    --shop-bg: #232d47;
+    --shop-ink: #d5dcf0;
+    --selection: #2f447e;
+}
+
+:root[data-theme="terakota"][data-mode="dark"] {
+    --ground: #1e1411;
+    --surface: #2a1c18;
+    --tint: #3d2820;
+    --border: #4c3229;
+    --rule: #35231d;
+    --control: #b0958b;
+    --control-soft: #73554a;
+    --text: #f8ece7;
+    --heading: #f5b9a0;
+    --muted: #cdb0a5;
+    --primary: #f08a5d;
+    --primary-hover: #f6a985;
+    --bought: #e0703f;
+    --on-primary: #2b1108;
+    --shop-bg: #3a2821;
+    --shop-ink: #f0dbd2;
+    --selection: #6e3a26;
+}

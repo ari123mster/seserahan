@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\CategoryIcon;
 use App\Enums\Section;
 use App\Models\Category;
 use Illuminate\Database\Seeder;
@@ -25,6 +26,19 @@ class DatabaseSeeder extends Seeder
         ],
     ];
 
+    /** The icon each starting list wears. A list the owner adds later picks its own in the form. */
+    private const ICONS = [
+        'Prayer Set' => CategoryIcon::Sajadah,
+        'Toiletries' => CategoryIcon::Botol,
+        'Body Care' => CategoryIcon::Losion,
+        'Skincare' => CategoryIcon::Serum,
+        'Make Up' => CategoryIcon::Lipstik,
+        'Clothes' => CategoryIcon::Baju,
+        'Underwear' => CategoryIcon::Gantungan,
+        'Accessories' => CategoryIcon::Perhiasan,
+        'Mahar' => CategoryIcon::Cincin,
+    ];
+
     /** Lists only. The sign-in account is created by `php artisan install`, never from a file. */
     public function run(): void
     {
@@ -35,7 +49,7 @@ class DatabaseSeeder extends Seeder
 
         foreach (self::LISTS as $section => $categories) {
             foreach ($categories as $name => $items) {
-                Category::create(['section' => $section, 'name' => $name])
+                Category::create(['section' => $section, 'name' => $name, 'icon' => self::ICONS[$name]])
                     ->items()
                     ->createMany(array_map(fn (string $item) => ['name' => $item], $items));
             }

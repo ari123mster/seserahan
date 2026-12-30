@@ -1,0 +1,420 @@
+/*
+ * Card view: the list's own rows drawn as a photo gallery, like a shopping wishlist.
+ *
+ * There is one set of rows. Ticking, typing an amount, filtering and folding all act on that markup, so a second
+ * copy for cards would have to be kept in step by script after every save. Instead <html data-tampilan="kartu">
+ * redraws each <tr> as a card, and everything below the switch is scoped to it.
+ *
+ * Card grid inside a list card: 4 columns of about 178px at 1440, 3 up to 1100, 2 of about 156px on a 390 phone.
+ */
+
+/* The switch is on screen in both views, so its own rules are the only ones here that are not scoped to cards. */
+
+.tampilan {
+    flex: none;
+    margin-left: auto;
+}
+
+.tampilan label > span {
+    gap: 8px;
+}
+
+.tampilan svg {
+    flex: none;
+}
+
+/* The word is a span inside the segment's span; it must not pick up the segment's own box a second time. */
+.tampilan span span {
+    all: unset;
+}
+
+/* The segment is 38px tall inside a 4px frame; the radio that takes the tap reaches over the frame to 48px. */
+.tampilan input {
+    top: -5px;
+    height: calc(100% + 10px);
+}
+
+/* Below this the three controls no longer fit one row with the words spelled out, and the switch would drop to a
+ * row of its own. The words give way to their icons; the radios keep them as their names. */
+@media (max-width: 860px) {
+    .tampilan label > span {
+        min-width: 44px;
+    }
+
+    .tampilan span span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .filter .search {
+        min-width: 160px;
+    }
+}
+
+@media (max-width: 640px) {
+    /* Two rows of controls on a phone, no more: the status segments, then search with the switch beside it. */
+    .filter .tampilan {
+        width: auto;
+    }
+
+    .filter .tampilan label {
+        flex: none;
+    }
+
+    /* 38px inside the 4px frame makes the switch as tall as the search box it shares the row with. */
+    .tampilan label > span {
+        min-height: 38px;
+    }
+
+    .filter .search {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+}
+
+/* The grid */
+
+html[data-tampilan="kartu"] .items,
+html[data-tampilan="kartu"] .items tfoot {
+    display: block;
+}
+
+html[data-tampilan="kartu"] .items {
+    margin-top: 16px;
+}
+
+/* Each card labels its own amounts, so the column headings have nothing left to head. */
+html[data-tampilan="kartu"] .items thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+html[data-tampilan="kartu"] .items tbody {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+/*
+ * One card. The row between the name and the amounts takes whatever height is left over, so cards in a row
+ * end level and their amounts sit on the same line however long the name above them is.
+ */
+html[data-tampilan="kartu"] .items tbody tr {
+    --kartu-pad: 12px;
+    position: relative;
+    display: grid;
+    grid-template:
+        "nama" auto
+        "pil" 1fr
+        "budget" auto
+        "asli" auto
+        "ubah" auto / minmax(0, 1fr);
+    gap: 0;
+    align-items: stretch;
+    padding: 0 0 4px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+}
+
+html[data-tampilan="kartu"] .items tbody td {
+    display: block;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    padding: 0 var(--kartu-pad);
+    border: 0;
+    text-align: left;
+    white-space: normal;
+    justify-self: stretch;
+    align-self: auto;
+}
+
+/* Photo and name */
+
+html[data-tampilan="kartu"] .items tbody .c-name {
+    grid-area: nama;
+    padding: 0;
+}
+
+html[data-tampilan="kartu"] .items .item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+}
+
+/* The card's own corner minus its 1px edge, so the photo meets the edge without a sliver of surface showing. */
+html[data-tampilan="kartu"] .items .thumb {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    border-radius: calc(var(--radius-card) - 1px) calc(var(--radius-card) - 1px) 0 0;
+}
+
+html[data-tampilan="kartu"] .items .thumb-empty {
+    display: flex;
+    font-size: 56px;
+}
+
+html[data-tampilan="kartu"] .items .item-text {
+    padding: 10px var(--kartu-pad) 0;
+}
+
+html[data-tampilan="kartu"] .items .name {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 15px;
+    font-weight: 600;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+}
+
+html[data-tampilan="kartu"] .items .sub {
+    margin-top: 2px;
+    font-size: 13px;
+}
+
+/*
+ * The tick sits on the photo's corner. A photo can be any colour, so the ring gets a disc of the card surface
+ * behind it, and the focus ring hugs that disc instead of floating on the picture. Above the photo in z-order:
+ * a bought item's photo is translucent, which would otherwise paint it over the tick.
+ */
+html[data-tampilan="kartu"] .items tbody .c-check {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    z-index: 1;
+    grid-area: auto;
+    width: 44px;
+    padding: 0;
+}
+
+html[data-tampilan="kartu"] .items .check {
+    position: relative;
+    justify-content: center;
+}
+
+html[data-tampilan="kartu"] .items .check::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    background: var(--surface);
+}
+
+html[data-tampilan="kartu"] .items .check-box {
+    position: relative;
+}
+
+html[data-tampilan="kartu"] .items .check:focus-visible {
+    outline: 0;
+}
+
+html[data-tampilan="kartu"] .items .check:focus-visible::before {
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+}
+
+/*
+ * Shop links and the buy-time pill are two cells but read as one wrapping row. Both cells take the same grid
+ * area: the time pill stands at its start, and the shop cell opens with an empty box of the pill's size, so its
+ * links flow on after the pill and wrap under it when the card is narrow.
+ */
+html[data-tampilan="kartu"] .items tbody .c-shop,
+html[data-tampilan="kartu"] .items tbody .c-time {
+    grid-area: pil;
+    align-self: start;
+    padding: 8px var(--kartu-pad) 0;
+}
+
+html[data-tampilan="kartu"] .items tbody .c-shop {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 6px;
+}
+
+html[data-tampilan="kartu"] .items tbody .c-time {
+    display: flex;
+    justify-self: start;
+    padding-right: 0;
+}
+
+html[data-tampilan="kartu"] .items tbody .c-time .pill,
+html[data-tampilan="kartu"] .items tbody tr:not([data-time=""]) .c-shop::before {
+    flex: none;
+    width: 56px;
+    height: 24px;
+}
+
+html[data-tampilan="kartu"] .items tbody tr:not([data-time=""]) .c-shop::before {
+    content: "";
+}
+
+html[data-tampilan="kartu"] .items tbody .c-time .pill {
+    justify-content: center;
+    padding: 0;
+}
+
+html[data-tampilan="kartu"] .items a.pill + a.pill {
+    margin-left: 0;
+}
+
+html[data-tampilan="kartu"] .items tbody .dash {
+    display: none;
+}
+
+/*
+ * Amounts: each is one field the full width of the card, so seven digits never clip. The label lies inside the
+ * top of the box to type in: label and figure read as a pair, and a tap on either lands in the box.
+ */
+
+html[data-tampilan="kartu"] .items tbody .c-budget,
+html[data-tampilan="kartu"] .items tbody .c-actual {
+    position: relative;
+    display: block;
+}
+
+html[data-tampilan="kartu"] .items tbody .c-budget {
+    grid-area: budget;
+    padding-top: 6px;
+}
+
+html[data-tampilan="kartu"] .items tbody .c-actual {
+    grid-area: asli;
+    padding-top: 0;
+}
+
+/* The box already says "Budget <barang>" to a screen reader; the empty alternative keeps it from hearing the word twice. */
+html[data-tampilan="kartu"] .items tbody .c-budget::before,
+html[data-tampilan="kartu"] .items tbody .c-actual::before {
+    content: "Budget";
+    content: "Budget" / "";
+    position: absolute;
+    left: var(--kartu-pad);
+    z-index: 1;
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 16px;
+    pointer-events: none;
+}
+
+html[data-tampilan="kartu"] .items tbody .c-actual::before {
+    content: "Harga asli";
+    content: "Harga asli" / "";
+}
+
+/* Pulled out by the box's own inset (1px border + 7px padding) so the digits start on the label's edge. */
+html[data-tampilan="kartu"] .items tbody .amount {
+    width: auto;
+    max-width: none;
+    margin: 0 -8px;
+}
+
+html[data-tampilan="kartu"] .items tbody .c-budget .amount-input,
+html[data-tampilan="kartu"] .items tbody .c-actual .amount-input {
+    height: 46px;
+    margin: 0;
+    padding-top: 20px;
+    padding-bottom: 4px;
+    text-align: left;
+}
+
+html[data-tampilan="kartu"] .items tbody .c-edit {
+    grid-area: ubah;
+}
+
+html[data-tampilan="kartu"] .items tbody .c-edit .action {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+}
+
+/* "Jumlah": one line under the grid. Its cells lose their columns, so each total says which one it is. */
+
+html[data-tampilan="kartu"] .items tfoot tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 24px;
+    margin-top: 16px;
+    padding: 14px 0 0;
+    border-top: 1px solid var(--border);
+}
+
+html[data-tampilan="kartu"] .items tfoot th,
+html[data-tampilan="kartu"] .items tfoot td {
+    display: block;
+    width: auto;
+    padding: 0;
+    border: 0;
+}
+
+html[data-tampilan="kartu"] .items tfoot th {
+    margin-right: auto;
+}
+
+html[data-tampilan="kartu"] .items tfoot .c-check,
+html[data-tampilan="kartu"] .items tfoot .c-shop,
+html[data-tampilan="kartu"] .items tfoot .c-time,
+html[data-tampilan="kartu"] .items tfoot .c-edit {
+    display: none;
+}
+
+html[data-tampilan="kartu"] .items tfoot .c-budget::before,
+html[data-tampilan="kartu"] .items tfoot .c-actual::before {
+    content: "Budget";
+    margin-right: 6px;
+    color: var(--muted);
+    font-weight: 400;
+}
+
+html[data-tampilan="kartu"] .items tfoot .c-actual::before {
+    content: "Harga asli";
+}
+
+/* After the display rule above on purpose: a filtered list still drops its totals, which sum every item. */
+html[data-tampilan="kartu"] .is-filtered tfoot {
+    display: none;
+}
+
+@media (max-width: 1100px) {
+    html[data-tampilan="kartu"] .items tbody {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    /* From here down the screen is most likely touched, not pointed at. */
+    html[data-tampilan="kartu"] .items tbody .c-edit .action {
+        min-height: 44px;
+    }
+}
+
+@media (max-width: 640px) {
+    html[data-tampilan="kartu"] .items tbody {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    html[data-tampilan="kartu"] .items tbody tr {
+        --kartu-pad: 10px;
+        padding-bottom: 0;
+    }
+
+    html[data-tampilan="kartu"] .items .thumb-empty {
+        font-size: 48px;
+    }
+
+    /* "Jumlah" takes its own line so the two totals stay together on the next one. */
+    html[data-tampilan="kartu"] .items tfoot th {
+        flex-basis: 100%;
+    }
+}
